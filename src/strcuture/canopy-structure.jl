@@ -23,3 +23,18 @@ mutable struct CanopyStructure{FT<:AbstractFloat}
     "Soil layer at the bottom of the canopy"
     soil::TopSoil{FT}
 end;
+
+
+CanopyStructure{FT}(
+            n::Int,
+            lai::Number = 3.0,
+            ci::Number = 1.0;
+            laas::Vector = collect(5:10:360),
+            lias::Vector = collect(5:10:90),
+) where {FT<:AbstractFloat} = (
+    nleaves = length(laas) * length(lias);
+    leaves = [LeafLayer{FT}(lai/n, ci, fill(1/nleaves, nleaves), [0.3], [0.2]) for _ in 1:n];
+    soil = TopSoil{FT}([0.25]);
+
+    return CanopyStructure{FT}(n, repeat(laas, inner=length(lias)), repeat(lias, outer=length(laas)), leaves, soil);
+);
