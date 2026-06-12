@@ -22,18 +22,7 @@ mutable struct LeafLayer{FT<:AbstractFloat}
     ρ_sw::Vector{FT}
     "Leaf shortwave transmittance"
     τ_sw::Vector{FT}
+
+    "Probability of reflected/transmitted photons to each direction (sum to 1)"
+    p::Vector{FT}
 end;
-
-
-"""
-
-    mutable struct TopSoil{FT<:AbstractFloat}
-
-A structure to store the properties of a soil layer, including
-- soil reflectance
-
-"""
-mutable struct TopSoil{FT<:AbstractFloat}
-    "Soil shortwave reflectance"
-    ρ_sw::Vector{FT}
-end

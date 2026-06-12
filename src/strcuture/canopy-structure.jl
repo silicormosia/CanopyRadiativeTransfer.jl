@@ -17,6 +17,8 @@ mutable struct CanopyStructure{FT<:AbstractFloat}
     laas::Vector{FT}
     "Leaf inclination angles"
     lias::Vector{FT}
+    "Solar zenith angles corresponding to leaf inclination angles"
+    szas::Vector{FT}
 
     "Vector of leaf layers in the canopy"
     leaves::Vector{LeafLayer{FT}}
@@ -33,8 +35,11 @@ CanopyStructure{FT}(
             lias::Vector = collect(5:10:90),
 ) where {FT<:AbstractFloat} = (
     nleaves = length(laas) * length(lias);
-    leaves = [LeafLayer{FT}(lai/n, ci, fill(1/nleaves, nleaves), [0.3], [0.2]) for _ in 1:n];
-    soil = TopSoil{FT}([0.25]);
+    laass = repeat(laas, inner=length(lias));
+    liass = repeat(lias, outer=length(laas));
+    szass = 90 .- liass;
+    soil = lambertian_soil(FT[0.25], FT.(szass));
+    leaves = [LeafLayer{FT}(lai/n, ci, fill(1/nleaves, nleaves), [0.3], [0.2], deepcopy(soil.p)) for _ in 1:n];
 
-    return CanopyStructure{FT}(n, repeat(laas, inner=length(lias)), repeat(lias, outer=length(laas)), leaves, soil);
+    return CanopyStructure{FT}(n, laass, liass, szass, leaves, soil);
 );
